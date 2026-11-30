@@ -1,5 +1,22 @@
 # Changelog
 
+## [python/v0.6.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/python%2Fv0.6.0) - 2026-11-30
+
+### Breaking
+- Require Python 3.10 or newer.
+  Migration: Upgrade the Python runtime to 3.10 or newer before installing or upgrading this package.
+
+### Added
+- Support Seedance 2.5 Flash with frame and audio-only references and explicit reference task types.
+- Accept 4k output resolution for Seedance 2.5, with H.265 (HEVC) 10-bit output.
+
+## [js/v0.5.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/js%2Fv0.5.0), [ruby/v0.5.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/ruby%2Fv0.5.0), [go/v0.5.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/go%2Fv0.5.0), [java/v0.3.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/java%2Fv0.3.0) - 2026-11-30
+
+### Added
+- Support Seedance 2.5 Flash with frame and audio-only references and explicit reference task types.
+- Accept 4k output resolution for Seedance 2.5, with H.265 (HEVC) 10-bit output.
+
+
 ## [python/v0.5.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/python%2Fv0.5.0) - 2026-11-04
 
 ### Breaking

@@ -130,14 +130,14 @@ def test_v2_5_accepts_multimodal_fields():
         prompt="Match the reference media",
         reference_image_urls=["https://cdn.runapi.ai/public/samples/reference.jpg"],
         reference_video_urls=["https://cdn.runapi.ai/public/samples/reference.mp4"],
-        output_resolution="1080p",
+        output_resolution="4k",
         duration_seconds=-1,
         return_last_frame=True,
         output_format="mov",
     )
 
     assert http.calls[0][2]["model"] == "seedance-2.5"
-    assert http.calls[0][2]["output_resolution"] == "1080p"
+    assert http.calls[0][2]["output_resolution"] == "4k"
     assert http.calls[0][2]["return_last_frame"] is True
     assert http.calls[0][2]["output_format"] == "mov"
 
@@ -202,3 +202,20 @@ def test_v1_pro_fast_sends_seed():
     )
 
     assert fake.calls[0][2]["seed"] == 42
+
+
+def test_v2_5_flash_sends_reference_controls_without_prompt():
+    http = FakeHttp({"id": "task-flash", "status": "processing"})
+    client = SeedanceClient(api_key="k", http_client=http)
+    params = {
+        "model": "seedance-2.5-flash",
+        "reference_audio_urls": ["https://cdn.runapi.ai/public/samples/music.mp3"],
+        "omni_reference_task_type": "reference",
+        "output_resolution": "720p",
+        "duration_seconds": -1,
+    }
+
+    result = client.text_to_video.create(**params)
+
+    assert http.calls == [("post", "/api/v1/seedance/text_to_video", params)]
+    assert result.id == "task-flash"

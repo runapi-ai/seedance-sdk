@@ -93,7 +93,7 @@ class SeedanceClientTest {
             .model(TextToVideoModel.SEEDANCE_2_5)
             .referenceImageUrls(java.util.Collections.singletonList("https://cdn.runapi.ai/public/samples/reference.jpg"))
             .referenceVideoUrls(java.util.Collections.singletonList("https://cdn.runapi.ai/public/samples/reference.mp4"))
-            .outputResolution("1080p")
+            .outputResolution("4k")
             .durationSeconds(-1)
             .returnLastFrame(true)
             .outputFormat("mov")
@@ -102,9 +102,32 @@ class SeedanceClientTest {
 
     JsonNode body = bodyJson(transport.request);
     assertEquals("seedance-2.5", body.get("model").asText());
-    assertEquals("1080p", body.get("output_resolution").asText());
+    assertEquals("4k", body.get("output_resolution").asText());
     assertEquals(true, body.get("return_last_frame").asBoolean());
     assertEquals("mov", body.get("output_format").asText());
+  }
+
+  @Test
+  void createSendsFlashReferenceControlsWithoutPrompt() throws Exception {
+    CapturingTransport transport = new CapturingTransport("{\"id\":\"task_flash\",\"status\":\"processing\"}");
+    SeedanceClient client = SeedanceClient.builder().apiKey("sk-test").transport(transport).build();
+
+    assertEquals("task_flash", client.textToVideo().create(
+        TextToVideoParams.builder()
+            .model(TextToVideoModel.SEEDANCE_2_5_FLASH)
+            .referenceAudioUrls(java.util.Collections.singletonList("https://cdn.runapi.ai/public/samples/music.mp3"))
+            .omniReferenceTaskType("reference")
+            .outputResolution("720p")
+            .durationSeconds(-1)
+            .build()
+    ).getId());
+
+    assertEquals("POST", transport.request.getMethod().name());
+    assertEquals("/api/v1/seedance/text_to_video", transport.request.getPath());
+    JsonNode body = bodyJson(transport.request);
+    assertEquals("seedance-2.5-flash", body.get("model").asText());
+    assertEquals("reference", body.get("omni_reference_task_type").asText());
+    assertEquals(false, body.has("prompt"));
   }
 
   @Test

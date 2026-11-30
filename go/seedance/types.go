@@ -30,6 +30,9 @@ const (
 	// generation with automatic or 4-30 second durations.
 	ModelSeedance25 SeedanceModel = "seedance-2.5"
 
+	// ModelSeedance25Flash supports 480p/720p text, frame, and multimodal reference generation.
+	ModelSeedance25Flash SeedanceModel = "seedance-2.5-flash"
+
 	// ModelSeedance2Mini is the compact 2.x model with frame mode, reference
 	// mode, audio generation, web search, and 4-15 second durations.
 	ModelSeedance2Mini SeedanceModel = "seedance-2-mini"
@@ -56,7 +59,7 @@ const (
 //   - GenerateAudio and WebSearch are only supported on 1.5-pro and 2.x models
 //   - Seed is supported on 1.5-pro and v1 models
 type TextToVideoParams struct {
-	Prompt      string        `json:"prompt" help:"required; text prompt. 1.5-pro: 3-2500 chars; 2.0/2-mini: 3-20000 chars; 2.5: 3-20480 chars; v1: 3-10000 chars"`
+	Prompt      string        `json:"prompt,omitempty" help:"required for pure text; optional for Flash media-guided requests; text prompt. 1.5-pro: 3-2500 chars; 2.0/2-mini: 3-20000 chars; 2.5: 3-20480 chars; v1: 3-10000 chars"`
 	Model       SeedanceModel `json:"model" help:"required; model slug"`
 	CallbackURL string        `json:"callback_url,omitempty" help:"optional; HTTPS completion webhook URL"`
 
@@ -82,6 +85,8 @@ type TextToVideoParams struct {
 	ReferenceVideoURLs []string `json:"reference_video_urls,omitempty" help:"optional; max 3 for 2.0/2-mini or 10 for 2.5"`
 	ReferenceAudioURLs []string `json:"reference_audio_urls,omitempty" help:"optional; max 3 for 2.0/2-mini or 10 for 2.5"`
 
+	OmniReferenceTaskType string `json:"omni_reference_task_type,omitempty" help:"optional for seedance-2.5-flash reference requests; auto, reference, edit, or extend"`
+
 	// seedance-2.x additional options
 	WebSearch *bool `json:"web_search,omitempty" help:"optional; seedance-2.x only"`
 
@@ -92,10 +97,10 @@ type TextToVideoParams struct {
 // AsyncTaskResponse is the base response for async generation tasks, embedded
 // in endpoint-specific response types. It implements the core polling interface.
 type AsyncTaskResponse struct {
-	Usage *core.TaskUsage `json:"usage,omitempty"`
-	ID     string     `json:"id"`
-	Status TaskStatus `json:"status"`
-	Error  string     `json:"error,omitempty"`
+	Usage  *core.TaskUsage `json:"usage,omitempty"`
+	ID     string          `json:"id"`
+	Status TaskStatus      `json:"status"`
+	Error  string          `json:"error,omitempty"`
 }
 
 // GetID returns the task identifier used for polling.

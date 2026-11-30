@@ -96,7 +96,7 @@ RSpec.describe RunApi::Seedance::Resources::TextToVideo do
         prompt: "Match the reference media",
         reference_image_urls: ["https://cdn.runapi.ai/public/samples/reference.jpg"],
         reference_video_urls: ["https://cdn.runapi.ai/public/samples/reference.mp4"],
-        output_resolution: "1080p",
+        output_resolution: "4k",
         duration_seconds: -1,
         return_last_frame: true,
         output_format: "mov"
@@ -105,6 +105,20 @@ RSpec.describe RunApi::Seedance::Resources::TextToVideo do
         .and_return("id" => "task-25")
 
       text_to_video.create(**params)
+    end
+
+    it "sends Flash reference controls without a prompt" do
+      params = {
+        model: "seedance-2.5-flash",
+        reference_audio_urls: ["https://cdn.runapi.ai/public/samples/music.mp3"],
+        omni_reference_task_type: "reference",
+        output_resolution: "720p",
+        duration_seconds: -1
+      }
+      expect(http).to receive(:request).with(:post, endpoint, body: params)
+        .and_return("id" => "task-flash")
+
+      expect(text_to_video.create(**params).id).to eq("task-flash")
     end
 
     %w[seedance-2.0 seedance-2.0-fast seedance-2-mini].each do |model|

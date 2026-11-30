@@ -39,7 +39,7 @@ Gradle:
 
 ```kotlin
 dependencies {
-  implementation("ai.runapi:runapi-seedance:0.2.0")
+  implementation("ai.runapi:runapi-seedance:0.3.0")
 }
 ```
 
@@ -49,7 +49,7 @@ Maven:
 <dependency>
   <groupId>ai.runapi</groupId>
   <artifactId>runapi-seedance</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
 </dependency>
 ```
 
@@ -57,7 +57,7 @@ Use the Java BOM when installing multiple RunAPI Java modules:
 
 ```kotlin
 dependencies {
-  implementation(platform("ai.runapi:runapi-bom:0.12.0"))
+  implementation(platform("ai.runapi:runapi-bom:0.10.0"))
   implementation("ai.runapi:runapi-seedance")
 }
 ```
@@ -132,8 +132,17 @@ Use the most specific Seedance variant page for pricing, rate limits, and commer
 - [2.0 fast](https://runapi.ai/models/seedance/2.0-fast)
 - [2.0 mini](https://runapi.ai/models/seedance/2-mini)
 - [2.5](https://runapi.ai/models/seedance/2.5)
+- [2.5 Flash](https://runapi.ai/models/seedance/2.5-flash)
 
 Default pricing link for the Seedance SDK: https://runapi.ai/models/seedance/v1-pro
+
+## Seedance 2.5 Flash
+
+Use `model: "seedance-2.5-flash"` on the same `text_to_video` endpoint. Flash supports 480p and 720p output, automatic duration with `-1`, or 4 through 30 seconds. Supply a prompt for pure text generation; frame and reference requests can omit it. Frame inputs and reference inputs are mutually exclusive. Flash accepts up to 10 reference images, 5 reference videos, and 5 reference audio clips, including audio-only references.
+
+For reference requests, `omni_reference_task_type` accepts `auto`, `reference`, `edit`, or `extend`. Editing requires a reference video, `aspect_ratio: "auto"`, and `duration_seconds: -1`. Extending requires a reference video and `aspect_ratio: "auto"`. Omit the task type to let the service detect it.
+
+[Pricing](https://runapi.ai/models/seedance/2.5-flash)
 
 ## File storage
 

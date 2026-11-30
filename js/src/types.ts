@@ -6,6 +6,7 @@ export type SeedanceModel =
   | 'seedance-2.0'
   | 'seedance-2.0-fast'
   | 'seedance-2.5'
+  | 'seedance-2.5-flash'
   | 'seedance-2-mini'
   | 'seedance-v1-pro'
   | 'seedance-v1-pro-fast';
@@ -21,7 +22,7 @@ export type AspectRatioV1Pro = '1:1' | '4:3' | '3:4' | '16:9' | '9:16' | '21:9';
 // Resolutions
 export type Resolution15Pro = '480p' | '720p' | '1080p';
 export type Resolution2 = '480p' | '720p' | '1080p' | '4k';
-export type Resolution25 = '480p' | '720p' | '1080p';
+export type Resolution25 = '480p' | '720p' | '1080p' | '4k';
 export type ResolutionV1 = '480p' | '720p' | '1080p';
 export type ResolutionV1ProFast = '720p' | '1080p';
 
@@ -181,6 +182,66 @@ export interface Generation25ReferenceParams extends Generation25BaseFields {
   last_frame_image_url?: never;
 }
 
+// --- seedance-2.5-flash modes ---
+
+interface Generation25FlashBaseFields extends Omit<Generation25BaseFields, 'model' | 'prompt' | 'output_resolution'> {
+  model: 'seedance-2.5-flash';
+  prompt?: string;
+  output_resolution?: '480p' | '720p';
+}
+
+export interface Generation25FlashTextParams extends Generation25FlashBaseFields {
+  prompt: string;
+  first_frame_image_url?: never;
+  last_frame_image_url?: never;
+  reference_image_urls?: never;
+  reference_video_urls?: never;
+  reference_audio_urls?: never;
+  omni_reference_task_type?: never;
+}
+
+export interface Generation25FlashFrameParams extends Generation25FlashBaseFields {
+  aspect_ratio?: 'auto';
+  first_frame_image_url: string;
+  last_frame_image_url?: string;
+  reference_image_urls?: never;
+  reference_video_urls?: never;
+  reference_audio_urls?: never;
+  omni_reference_task_type?: never;
+}
+
+interface Generation25FlashReferenceFields extends Generation25FlashBaseFields {
+  /** Reference image URLs, up to 10. */
+  reference_image_urls?: string[];
+  /** Reference video URLs, up to 5. */
+  reference_video_urls?: string[];
+  /** Reference audio URLs, up to 5. Audio-only references are supported. */
+  reference_audio_urls?: string[];
+  /** Explicit task type for multimodal reference requests. */
+  omni_reference_task_type?: 'auto' | 'reference';
+  first_frame_image_url?: never;
+  last_frame_image_url?: never;
+}
+
+type Generation25FlashReferenceInputs =
+  | { reference_image_urls: string[] }
+  | { reference_video_urls: string[] }
+  | { reference_audio_urls: string[] };
+
+export type Generation25FlashReferenceParams =
+  | (Generation25FlashReferenceFields & Generation25FlashReferenceInputs)
+  | (Omit<Generation25FlashReferenceFields, 'omni_reference_task_type' | 'aspect_ratio' | 'duration_seconds'> & {
+      omni_reference_task_type: 'edit';
+      reference_video_urls: string[];
+      aspect_ratio?: 'auto';
+      duration_seconds?: -1;
+    })
+  | (Omit<Generation25FlashReferenceFields, 'omni_reference_task_type' | 'aspect_ratio'> & {
+      omni_reference_task_type: 'extend';
+      reference_video_urls: string[];
+      aspect_ratio?: 'auto';
+    });
+
 // --- seedance-v1-* modes ---
 
 /** Common fields for v1-pro (not v1-pro-fast). */
@@ -225,6 +286,9 @@ export type TextToVideoParams =
   | Generation25TextParams
   | Generation25FrameParams
   | Generation25ReferenceParams
+  | Generation25FlashTextParams
+  | Generation25FlashFrameParams
+  | Generation25FlashReferenceParams
   | GenerationV1ProParams
   | GenerationV1ProFastParams;
 

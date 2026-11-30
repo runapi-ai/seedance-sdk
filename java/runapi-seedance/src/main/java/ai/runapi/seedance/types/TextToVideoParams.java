@@ -16,6 +16,7 @@ public final class TextToVideoParams {
   private final Boolean enableSafetyChecker;
   private final Boolean returnLastFrame;
   private final String outputFormat;
+  private final String omniReferenceTaskType;
   private final List<String> sourceImageUrls;
   private final Boolean lockCamera;
   private final String firstFrameImageUrl;
@@ -37,6 +38,7 @@ public final class TextToVideoParams {
     this.enableSafetyChecker = builder.enableSafetyChecker;
     this.returnLastFrame = builder.returnLastFrame;
     this.outputFormat = builder.outputFormat;
+    this.omniReferenceTaskType = builder.omniReferenceTaskType;
     this.sourceImageUrls = SeedanceParamUtils.strings(builder.sourceImageUrls);
     this.lockCamera = builder.lockCamera;
     this.firstFrameImageUrl = builder.firstFrameImageUrl;
@@ -71,6 +73,7 @@ public final class TextToVideoParams {
     raw.put("enable_safety_checker", SeedanceParamUtils.wireValue(enableSafetyChecker));
     raw.put("return_last_frame", SeedanceParamUtils.wireValue(returnLastFrame));
     raw.put("output_format", SeedanceParamUtils.wireValue(outputFormat));
+    raw.put("omni_reference_task_type", SeedanceParamUtils.wireValue(omniReferenceTaskType));
     raw.put("source_image_urls", SeedanceParamUtils.wireValue(sourceImageUrls));
     raw.put("lock_camera", SeedanceParamUtils.wireValue(lockCamera));
     raw.put("first_frame_image_url", SeedanceParamUtils.wireValue(firstFrameImageUrl));
@@ -95,6 +98,7 @@ public final class TextToVideoParams {
     private Boolean enableSafetyChecker;
     private Boolean returnLastFrame;
     private String outputFormat;
+    private String omniReferenceTaskType;
     private List<String> sourceImageUrls;
     private Boolean lockCamera;
     private String firstFrameImageUrl;
@@ -171,6 +175,12 @@ public final class TextToVideoParams {
     /** Sets the Seedance 2.5 output video container. */
     public Builder outputFormat(String value) {
       this.outputFormat = value;
+      return this;
+    }
+
+    /** Sets the Flash reference task type: auto, reference, edit, or extend. */
+    public Builder omniReferenceTaskType(String value) {
+      this.omniReferenceTaskType = value;
       return this;
     }
 

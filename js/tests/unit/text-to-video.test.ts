@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, expectTypeOf, vi, beforeEach } from 'vitest';
 import { TextToVideo } from '../../src/resources/text-to-video';
 import type { HttpClient } from '@runapi.ai/core';
-import type { TextToVideoResponse, TaskCreateResponse } from '../../src/types';
+import type { TextToVideoResponse, TaskCreateResponse, TextToVideoParams } from '../../src/types';
 
 describe('TextToVideo', () => {
   const mockHttp: HttpClient = {
@@ -199,7 +199,7 @@ describe('TextToVideo', () => {
         prompt: 'Match the reference media',
         reference_image_urls: ['https://cdn.runapi.ai/public/samples/reference.jpg'],
         reference_video_urls: ['https://cdn.runapi.ai/public/samples/reference.mp4'],
-        output_resolution: '1080p',
+        output_resolution: '4k',
         duration_seconds: -1,
         return_last_frame: true,
         output_format: 'mov',
@@ -214,13 +214,35 @@ describe('TextToVideo', () => {
             prompt: 'Match the reference media',
             reference_image_urls: ['https://cdn.runapi.ai/public/samples/reference.jpg'],
             reference_video_urls: ['https://cdn.runapi.ai/public/samples/reference.mp4'],
-            output_resolution: '1080p',
+            output_resolution: '4k',
             duration_seconds: -1,
             return_last_frame: true,
             output_format: 'mov',
           },
         }
       );
+    });
+
+    it('sends Flash reference controls without a prompt', async () => {
+      vi.mocked(mockHttp.request).mockResolvedValueOnce({ id: 'task-flash' });
+      const params = {
+        model: 'seedance-2.5-flash',
+        reference_audio_urls: ['https://cdn.runapi.ai/public/samples/music.mp3'],
+        omni_reference_task_type: 'reference',
+        output_resolution: '720p',
+        duration_seconds: -1,
+      } satisfies TextToVideoParams;
+
+      const result = await new TextToVideo(mockHttp).create(params);
+
+      expect(mockHttp.request).toHaveBeenCalledWith('POST', '/api/v1/seedance/text_to_video', { body: params });
+      expect(result.id).toBe('task-flash');
+    });
+
+    it('types Flash text and frame prompts by input mode', () => {
+      expectTypeOf<{ model: 'seedance-2.5-flash'; prompt: string }>().toMatchTypeOf<TextToVideoParams>();
+      expectTypeOf<{ model: 'seedance-2.5-flash'; first_frame_image_url: string }>().toMatchTypeOf<TextToVideoParams>();
+      expectTypeOf<{ model: 'seedance-2.5-flash' }>().not.toMatchTypeOf<TextToVideoParams>();
     });
 
     it.each(['seedance-2.0', 'seedance-2.0-fast', 'seedance-2-mini'] as const)(

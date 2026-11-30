@@ -133,7 +133,7 @@ func TestTextToVideoCreateSeedance25(t *testing.T) {
 		DurationSeconds:    &duration,
 		ReturnLastFrame:    &returnLastFrame,
 		OutputFormat:       "mov",
-		OutputResolution:   "1080p",
+		OutputResolution:   "4k",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -145,7 +145,7 @@ func TestTextToVideoCreateSeedance25(t *testing.T) {
 	if body["return_last_frame"] != true || body["output_format"] != "mov" {
 		t.Fatalf("missing Seedance 2.5 fields: %v", body)
 	}
-	if body["output_resolution"] != "1080p" {
+	if body["output_resolution"] != "4k" {
 		t.Fatalf("unexpected Seedance 2.5 output_resolution: %v", body["output_resolution"])
 	}
 }
@@ -222,5 +222,31 @@ func TestTextToVideoCreateV1ProFastWithSeed(t *testing.T) {
 	body := stub.body.(map[string]any)
 	if body["seed"] != float64(42) {
 		t.Fatalf("unexpected seed: %v", body["seed"])
+	}
+}
+
+func TestTextToVideoCreateSeedance25FlashWithoutPrompt(t *testing.T) {
+	stub := &stubHTTPClient{}
+	client := NewClientWithHTTP(stub)
+	duration := -1
+	result, err := client.TextToVideo.Create(context.Background(), TextToVideoParams{
+		Model:                 ModelSeedance25Flash,
+		ReferenceAudioURLs:    []string{"https://cdn.runapi.ai/public/samples/music.mp3"},
+		OmniReferenceTaskType: "reference",
+		OutputResolution:      "720p",
+		DurationSeconds:       &duration,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := stub.body.(map[string]any)
+	if stub.method != "POST" || stub.path != "/api/v1/seedance/text_to_video" || result.ID != "task_123" {
+		t.Fatalf("unexpected Flash request or response: %s %s %v", stub.method, stub.path, result)
+	}
+	if body["model"] != "seedance-2.5-flash" || body["omni_reference_task_type"] != "reference" || body["output_resolution"] != "720p" {
+		t.Fatalf("unexpected Flash body: %v", body)
+	}
+	if _, ok := body["prompt"]; ok {
+		t.Fatalf("expected omitted prompt: %v", body)
 	}
 }
