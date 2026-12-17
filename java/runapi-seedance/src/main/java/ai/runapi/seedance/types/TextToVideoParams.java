@@ -13,7 +13,6 @@ public final class TextToVideoParams {
   private final String outputResolution;
   private final Integer durationSeconds;
   private final Boolean generateAudio;
-  private final Boolean enableSafetyChecker;
   private final Boolean returnLastFrame;
   private final String outputFormat;
   private final String omniReferenceTaskType;
@@ -35,7 +34,6 @@ public final class TextToVideoParams {
     this.outputResolution = builder.outputResolution;
     this.durationSeconds = builder.durationSeconds;
     this.generateAudio = builder.generateAudio;
-    this.enableSafetyChecker = builder.enableSafetyChecker;
     this.returnLastFrame = builder.returnLastFrame;
     this.outputFormat = builder.outputFormat;
     this.omniReferenceTaskType = builder.omniReferenceTaskType;
@@ -70,7 +68,6 @@ public final class TextToVideoParams {
     raw.put("output_resolution", SeedanceParamUtils.wireValue(outputResolution));
     raw.put("duration_seconds", SeedanceParamUtils.wireValue(durationSeconds));
     raw.put("generate_audio", SeedanceParamUtils.wireValue(generateAudio));
-    raw.put("enable_safety_checker", SeedanceParamUtils.wireValue(enableSafetyChecker));
     raw.put("return_last_frame", SeedanceParamUtils.wireValue(returnLastFrame));
     raw.put("output_format", SeedanceParamUtils.wireValue(outputFormat));
     raw.put("omni_reference_task_type", SeedanceParamUtils.wireValue(omniReferenceTaskType));
@@ -95,7 +92,6 @@ public final class TextToVideoParams {
     private String outputResolution;
     private Integer durationSeconds;
     private Boolean generateAudio;
-    private Boolean enableSafetyChecker;
     private Boolean returnLastFrame;
     private String outputFormat;
     private String omniReferenceTaskType;
@@ -157,12 +153,6 @@ public final class TextToVideoParams {
     /** Sets the generate audio. */
     public Builder generateAudio(boolean value) {
       this.generateAudio = value;
-      return this;
-    }
-
-    /** Sets the content safety checker toggle. */
-    public Builder enableSafetyChecker(boolean value) {
-      this.enableSafetyChecker = value;
       return this;
     }
 

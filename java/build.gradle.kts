@@ -57,7 +57,7 @@ subprojects {
   }
 }
 
-project(":runapi-core").version = "0.12.0"
+project(":runapi-core").version = "0.12.2"
 
 subprojects {
   if (name != "runapi-core") {

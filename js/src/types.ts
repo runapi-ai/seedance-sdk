@@ -11,7 +11,6 @@ export type SeedanceModel =
   | 'seedance-v1-pro'
   | 'seedance-v1-pro-fast';
 export type SeedanceModel2 = 'seedance-2.0' | 'seedance-2.0-fast' | 'seedance-2-mini';
-export type SeedanceModel2WithSafetyChecker = 'seedance-2.0' | 'seedance-2.0-fast';
 export type SeedanceModelV1 = 'seedance-v1-pro' | 'seedance-v1-pro-fast';
 
 // Aspect ratios
@@ -38,11 +37,6 @@ interface GenerationCommonParams {
   callback_url?: string;
 }
 
-interface SafetyCheckerParams {
-  /** Content safety check toggle */
-  enable_safety_checker?: boolean;
-}
-
 interface AudioGenerationParams {
   /** Generate audio track for the video */
   generate_audio?: boolean;
@@ -57,7 +51,7 @@ interface SeedParams {
  * seedance-1.5-pro generation parameters.
  * Supports text-to-video and image-to-video with camera lock.
  */
-export interface Generation15ProParams extends GenerationCommonParams, AudioGenerationParams, SafetyCheckerParams, SeedParams {
+export interface Generation15ProParams extends GenerationCommonParams, AudioGenerationParams, SeedParams {
   model: 'seedance-1.5-pro';
   /** Required for seedance-1.5-pro */
   aspect_ratio: AspectRatio15Pro;
@@ -74,17 +68,18 @@ export interface Generation15ProParams extends GenerationCommonParams, AudioGene
 
 /** Common fields for all 2.x modes */
 interface Generation2BaseFields extends GenerationCommonParams, AudioGenerationParams {
+  model: SeedanceModel2;
   aspect_ratio?: AspectRatio2;
   output_resolution?: Resolution2;
   /** Integer duration from 4 through 15 seconds. */
   duration_seconds?: number;
 }
 
-type Generation2ModelFields =
-  | ({ model: SeedanceModel2WithSafetyChecker } & SafetyCheckerParams)
-  | { model: 'seedance-2-mini' };
-
-interface Generation2TextFields extends Generation2BaseFields {
+/**
+ * seedance-2.x text-to-video mode.
+ * Pure text prompt, no image/reference inputs.
+ */
+export interface Generation2TextParams extends Generation2BaseFields {
   /** Enable web search for prompt enrichment in pure text-to-video mode. */
   web_search?: boolean;
   first_frame_image_url?: never;
@@ -95,12 +90,11 @@ interface Generation2TextFields extends Generation2BaseFields {
 }
 
 /**
- * seedance-2.x text-to-video mode.
- * Pure text prompt, no image/reference inputs.
+ * seedance-2.x frame mode.
+ * Guide generation with first (required) and optional last frame images.
+ * Mutually exclusive with reference mode.
  */
-export type Generation2TextParams = Generation2TextFields & Generation2ModelFields;
-
-interface Generation2FrameFields extends Generation2BaseFields {
+export interface Generation2FrameParams extends Generation2BaseFields {
   /** First frame image URL (required for frame mode) */
   first_frame_image_url: string;
   /** Last frame image URL */
@@ -112,13 +106,11 @@ interface Generation2FrameFields extends Generation2BaseFields {
 }
 
 /**
- * seedance-2.x frame mode.
- * Guide generation with first (required) and optional last frame images.
- * Mutually exclusive with reference mode.
+ * seedance-2.x reference mode.
+ * Guide generation with reference images, videos, or audio.
+ * Mutually exclusive with frame mode.
  */
-export type Generation2FrameParams = Generation2FrameFields & Generation2ModelFields;
-
-interface Generation2ReferenceFields extends Generation2BaseFields {
+export interface Generation2ReferenceParams extends Generation2BaseFields {
   /** Reference image URLs (max 9) */
   reference_image_urls?: string[];
   /** Reference video URLs (max 3, total duration <= 15s) */
@@ -130,18 +122,11 @@ interface Generation2ReferenceFields extends Generation2BaseFields {
   web_search?: never;
 }
 
-/**
- * seedance-2.x reference mode.
- * Guide generation with reference images, videos, or audio.
- * Mutually exclusive with frame mode.
- */
-export type Generation2ReferenceParams = Generation2ReferenceFields & Generation2ModelFields;
-
 // --- seedance-2.5 modes (mutually exclusive) ---
 
 export type OutputFormat25 = 'mp4' | 'mov';
 
-interface Generation25BaseFields extends GenerationCommonParams, AudioGenerationParams, SafetyCheckerParams {
+interface Generation25BaseFields extends GenerationCommonParams, AudioGenerationParams {
   model: 'seedance-2.5';
   aspect_ratio?: AspectRatio2;
   output_resolution?: Resolution25;
@@ -245,7 +230,7 @@ export type Generation25FlashReferenceParams =
 // --- seedance-v1-* modes ---
 
 /** Common fields for v1-pro (not v1-pro-fast). */
-interface GenerationV1SharedParams extends GenerationCommonParams, SafetyCheckerParams, SeedParams {
+interface GenerationV1SharedParams extends GenerationCommonParams, SeedParams {
   /** `5` or `10`. Required. */
   duration_seconds: DurationV1;
   output_resolution?: ResolutionV1;
@@ -269,7 +254,7 @@ export interface GenerationV1ProParams extends GenerationV1SharedParams {
  * seedance-v1-pro-fast image-to-video only. Smaller parameter surface —
  * no `aspect_ratio` or `lock_camera`.
  */
-export interface GenerationV1ProFastParams extends GenerationCommonParams, SafetyCheckerParams, SeedParams {
+export interface GenerationV1ProFastParams extends GenerationCommonParams, SeedParams {
   model: 'seedance-v1-pro-fast';
   /** Required first frame image URL. */
   first_frame_image_url: string;

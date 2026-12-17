@@ -1,5 +1,12 @@
 # Changelog
 
+## [js/v0.6.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/js%2Fv0.6.0), [go/v0.6.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/go%2Fv0.6.0) - 2026-12-17
+
+### Removed
+- Remove the retired enable_safety_checker option from request parameter types and comments.
+  Migration: Omit enable_safety_checker from requests; the API silently ignores it for existing callers.
+
+
 ## [python/v0.6.1](https://github.com/runapi-ai/seedance-sdk/releases/tag/python%2Fv0.6.1) - 2026-11-30
 
 ### Fixed

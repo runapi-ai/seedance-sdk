@@ -64,13 +64,12 @@ type TextToVideoParams struct {
 	CallbackURL string        `json:"callback_url,omitempty" help:"optional; HTTPS completion webhook URL"`
 
 	// Common optional fields
-	AspectRatio         string `json:"aspect_ratio,omitempty" help:"required for seedance-1.5-pro and v1 text-to-video. 1.5/2.x: 1:1, 4:3, 3:4, 16:9, 9:16, 21:9; output aspect ratio"`
-	OutputResolution    string `json:"output_resolution,omitempty" help:"optional; output resolution"`
-	DurationSeconds     *int   `json:"duration_seconds,omitempty" help:"required for seedance-1.5-pro: 4-12. Optional for 2.0/2.0-fast/2-mini: 4-15; 2.5: -1 for automatic or 4-30. For v1 JSON files, use 5 or 10; duration in seconds"`
-	GenerateAudio       *bool  `json:"generate_audio,omitempty" help:"optional; seedance-1.5-pro and 2.x only"`
-	EnableSafetyChecker *bool  `json:"enable_safety_checker,omitempty" help:"optional; content safety check toggle"`
-	ReturnLastFrame     *bool  `json:"return_last_frame,omitempty" help:"optional for seedance-2.5; return the generated video's last frame"`
-	OutputFormat        string `json:"output_format,omitempty" help:"optional for seedance-2.5; output container format"`
+	AspectRatio      string `json:"aspect_ratio,omitempty" help:"required for seedance-1.5-pro and v1 text-to-video. 1.5/2.x: 1:1, 4:3, 3:4, 16:9, 9:16, 21:9; output aspect ratio"`
+	OutputResolution string `json:"output_resolution,omitempty" help:"optional; output resolution"`
+	DurationSeconds  *int   `json:"duration_seconds,omitempty" help:"required for seedance-1.5-pro: 4-12. Optional for 2.0/2.0-fast/2-mini: 4-15; 2.5: -1 for automatic or 4-30. For v1 JSON files, use 5 or 10; duration in seconds"`
+	GenerateAudio    *bool  `json:"generate_audio,omitempty" help:"optional; seedance-1.5-pro and 2.x only"`
+	ReturnLastFrame  *bool  `json:"return_last_frame,omitempty" help:"optional for seedance-2.5; return the generated video's last frame"`
+	OutputFormat     string `json:"output_format,omitempty" help:"optional for seedance-2.5; output container format"`
 
 	// seedance-1.5-pro image-to-video source images
 	SourceImageURLs []string `json:"source_image_urls,omitempty" help:"optional for seedance-1.5-pro image-to-video, max 2 source images"`
