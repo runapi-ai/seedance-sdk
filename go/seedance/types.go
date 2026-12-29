@@ -27,11 +27,17 @@ const (
 	ModelSeedance2Fast SeedanceModel = "seedance-2.0-fast"
 
 	// ModelSeedance25 supports text, first/last frame, and multimodal reference
-	// generation with automatic or 4-30 second durations.
+	// generation with automatic or 4-30 second durations, plus draft creation and rendering.
 	ModelSeedance25 SeedanceModel = "seedance-2.5"
 
 	// ModelSeedance25Flash supports 480p/720p text, frame, and multimodal reference generation.
 	ModelSeedance25Flash SeedanceModel = "seedance-2.5-flash"
+
+	// ModelSeedance26 supports 720p/1080p/4k text, frame, and multimodal reference generation.
+	ModelSeedance26 SeedanceModel = "seedance-2.6"
+
+	// ModelSeedance26Flash supports 720p/1080p text, frame, and multimodal reference generation.
+	ModelSeedance26Flash SeedanceModel = "seedance-2.6-flash"
 
 	// ModelSeedance2Mini is the compact 2.x model with frame mode, reference
 	// mode, audio generation, web search, and 4-15 second durations.
@@ -59,9 +65,11 @@ const (
 //   - GenerateAudio and WebSearch are only supported on 1.5-pro and 2.x models
 //   - Seed is supported on 1.5-pro and v1 models
 type TextToVideoParams struct {
-	Prompt      string        `json:"prompt,omitempty" help:"required for pure text; optional for Flash media-guided requests; text prompt. 1.5-pro: 3-2500 chars; 2.0/2-mini: 3-20000 chars; 2.5: 3-20480 chars; v1: 3-10000 chars"`
-	Model       SeedanceModel `json:"model" help:"required; model slug"`
-	CallbackURL string        `json:"callback_url,omitempty" help:"optional; HTTPS completion webhook URL"`
+	Prompt       string        `json:"prompt,omitempty" help:"required for pure text; optional for Flash/2.6 media-guided requests and 2.5 draft renders; text prompt. 1.5-pro: 3-2500 chars; 2.0/2-mini: 3-20000 chars; 2.5/2.6: 3-20480 chars; v1: 3-10000 chars"`
+	Model        SeedanceModel `json:"model" help:"required; model slug"`
+	CallbackURL  string        `json:"callback_url,omitempty" help:"optional; HTTPS completion webhook URL"`
+	SourceTaskID string        `json:"source_task_id,omitempty" help:"optional for seedance-2.5; completed draft task ID to render at 1080p or 4k"`
+	Draft        *bool         `json:"draft,omitempty" help:"optional for seedance-2.5; create a 480p draft video valid for 7 days"`
 
 	// Common optional fields
 	AspectRatio      string `json:"aspect_ratio,omitempty" help:"required for seedance-1.5-pro and v1 text-to-video. 1.5/2.x: 1:1, 4:3, 3:4, 16:9, 9:16, 21:9; output aspect ratio"`
@@ -84,7 +92,7 @@ type TextToVideoParams struct {
 	ReferenceVideoURLs []string `json:"reference_video_urls,omitempty" help:"optional; max 3 for 2.0/2-mini or 10 for 2.5"`
 	ReferenceAudioURLs []string `json:"reference_audio_urls,omitempty" help:"optional; max 3 for 2.0/2-mini or 10 for 2.5"`
 
-	OmniReferenceTaskType string `json:"omni_reference_task_type,omitempty" help:"optional for seedance-2.5-flash reference requests; auto, reference, edit, or extend"`
+	OmniReferenceTaskType string `json:"omni_reference_task_type,omitempty" help:"optional for seedance-2.5, seedance-2.5-flash, seedance-2.6, and seedance-2.6-flash reference requests; auto, reference, edit, or extend"`
 
 	// seedance-2.x additional options
 	WebSearch *bool `json:"web_search,omitempty" help:"optional; seedance-2.x only"`

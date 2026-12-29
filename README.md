@@ -39,7 +39,7 @@ Gradle:
 
 ```kotlin
 dependencies {
-  implementation("ai.runapi:runapi-seedance:0.4.0")
+  implementation("ai.runapi:runapi-seedance:0.3.0")
 }
 ```
 
@@ -49,7 +49,7 @@ Maven:
 <dependency>
   <groupId>ai.runapi</groupId>
   <artifactId>runapi-seedance</artifactId>
-  <version>0.4.0</version>
+  <version>0.3.0</version>
 </dependency>
 ```
 
@@ -133,16 +133,25 @@ Use the most specific Seedance variant page for pricing, rate limits, and commer
 - [2.0 mini](https://runapi.ai/models/seedance/2-mini)
 - [2.5](https://runapi.ai/models/seedance/2.5)
 - [2.5 Flash](https://runapi.ai/models/seedance/2.5-flash)
+- [2.6](https://runapi.ai/models/seedance/2.6)
+- [2.6 Flash](https://runapi.ai/models/seedance/2.6-flash)
 
 Default pricing link for the Seedance SDK: https://runapi.ai/models/seedance/v1-pro
 
-## Seedance 2.5 Flash
+## Seedance 2.5 Draft Mode
 
-Use `model: "seedance-2.5-flash"` on the same `text_to_video` endpoint. Flash supports 480p and 720p output, automatic duration with `-1`, or 4 through 30 seconds. Supply a prompt for pure text generation; frame and reference requests can omit it. Frame inputs and reference inputs are mutually exclusive. Flash accepts up to 10 reference images, 5 reference videos, and 5 reference audio clips, including audio-only references.
+Create a 480p draft video with `model: "seedance-2.5"`, `draft: true`, and `output_resolution: "480p"`. Draft task IDs stay valid for 7 days. Once the draft finishes, submit `model: "seedance-2.5"`, `source_task_id: "<draft_task_id>"`, and `output_resolution: "1080p"` or `"4k"` (plus optional `output_format` and `return_last_frame`) to render the final video without re-sending prompts or media inputs.
 
-For reference requests, `omni_reference_task_type` accepts `auto`, `reference`, `edit`, or `extend`. Editing requires a reference video, `aspect_ratio: "auto"`, and `duration_seconds: -1`. Extending requires a reference video and `aspect_ratio: "auto"`. Omit the task type to let the service detect it.
+[Pricing](https://runapi.ai/models/seedance/2.5)
 
-[Pricing](https://runapi.ai/models/seedance/2.5-flash)
+## Seedance 2.5 Flash, 2.6, and 2.6 Flash
+
+Use `model: "seedance-2.5-flash"`, `"seedance-2.6"`, or `"seedance-2.6-flash"` on the same `text_to_video` endpoint:
+- `seedance-2.5-flash`: 480p and 720p output, automatic duration (`-1`, default) or 4–30 seconds, up to 10 images / 5 videos / 5 audio clips. [Pricing](https://runapi.ai/models/seedance/2.5-flash)
+- `seedance-2.6`: 720p, 1080p, and 4k output (1080p/4k use 10-bit H.265), automatic duration (`-1`) or 4–30 seconds, up to 30 images / 10 videos / 10 audio clips. [Pricing](https://runapi.ai/models/seedance/2.6)
+- `seedance-2.6-flash`: 720p and 1080p output (1080p uses 10-bit H.265), automatic duration (`-1`) or 4–30 seconds, up to 10 images / 5 videos / 5 audio clips. [Pricing](https://runapi.ai/models/seedance/2.6-flash)
+
+Supply a prompt for pure text generation; frame and reference requests can omit it. Frame inputs and reference inputs are mutually exclusive, and audio-only references are supported. For reference requests on `seedance-2.5`, `seedance-2.5-flash`, `seedance-2.6`, and `seedance-2.6-flash`, `omni_reference_task_type` accepts `auto`, `reference`, `edit`, or `extend`. Editing requires a reference video, `aspect_ratio: "auto"`, and `duration_seconds: -1`; extending requires a reference video and `aspect_ratio: "auto"`. Omit the task type to let the service detect it.
 
 ## File storage
 

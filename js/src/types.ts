@@ -7,6 +7,8 @@ export type SeedanceModel =
   | 'seedance-2.0-fast'
   | 'seedance-2.5'
   | 'seedance-2.5-flash'
+  | 'seedance-2.6'
+  | 'seedance-2.6-flash'
   | 'seedance-2-mini'
   | 'seedance-v1-pro'
   | 'seedance-v1-pro-fast';
@@ -138,6 +140,35 @@ interface Generation25BaseFields extends GenerationCommonParams, AudioGeneration
   output_format?: OutputFormat25;
   /** Enable online prompt enrichment. */
   web_search?: boolean;
+  /** Create a 480p draft video valid for 7 days. Requires `output_resolution: '480p'` when true. */
+  draft?: boolean;
+  source_task_id?: never;
+}
+
+export interface Generation25DraftRenderParams {
+  model: 'seedance-2.5';
+  /** Completed Seedance 2.5 draft task ID to render at 1080p or 4k. */
+  source_task_id: string;
+  /** Final render resolution. */
+  output_resolution: '1080p' | '4k';
+  /** Output video container. */
+  output_format?: OutputFormat25;
+  /** Return the generated video's last frame. */
+  return_last_frame?: boolean;
+  /** URL for completion callback. */
+  callback_url?: string;
+  prompt?: never;
+  draft?: never;
+  aspect_ratio?: never;
+  duration_seconds?: never;
+  generate_audio?: never;
+  web_search?: never;
+  first_frame_image_url?: never;
+  last_frame_image_url?: never;
+  reference_image_urls?: never;
+  reference_video_urls?: never;
+  reference_audio_urls?: never;
+  omni_reference_task_type?: never;
 }
 
 export interface Generation25TextParams extends Generation25BaseFields {
@@ -146,6 +177,7 @@ export interface Generation25TextParams extends Generation25BaseFields {
   reference_image_urls?: never;
   reference_video_urls?: never;
   reference_audio_urls?: never;
+  omni_reference_task_type?: never;
 }
 
 export interface Generation25FrameParams extends Generation25BaseFields {
@@ -154,6 +186,7 @@ export interface Generation25FrameParams extends Generation25BaseFields {
   reference_image_urls?: never;
   reference_video_urls?: never;
   reference_audio_urls?: never;
+  omni_reference_task_type?: never;
 }
 
 export interface Generation25ReferenceParams extends Generation25BaseFields {
@@ -163,13 +196,15 @@ export interface Generation25ReferenceParams extends Generation25BaseFields {
   reference_video_urls?: string[];
   /** Reference audio URLs, up to 10. */
   reference_audio_urls?: string[];
+  /** Explicit task type for multimodal reference requests. */
+  omni_reference_task_type?: 'auto' | 'reference' | 'edit' | 'extend';
   first_frame_image_url?: never;
   last_frame_image_url?: never;
 }
 
 // --- seedance-2.5-flash modes ---
 
-interface Generation25FlashBaseFields extends Omit<Generation25BaseFields, 'model' | 'prompt' | 'output_resolution'> {
+interface Generation25FlashBaseFields extends Omit<Generation25BaseFields, 'model' | 'prompt' | 'output_resolution' | 'draft' | 'source_task_id'> {
   model: 'seedance-2.5-flash';
   prompt?: string;
   output_resolution?: '480p' | '720p';
@@ -227,6 +262,113 @@ export type Generation25FlashReferenceParams =
       aspect_ratio?: 'auto';
     });
 
+// --- seedance-2.6 and seedance-2.6-flash modes ---
+
+interface Generation26BaseFields extends Omit<Generation25BaseFields, 'model' | 'prompt' | 'output_resolution' | 'draft' | 'source_task_id'> {
+  model: 'seedance-2.6';
+  prompt?: string;
+  output_resolution?: '720p' | '1080p' | '4k';
+}
+
+interface Generation26FlashBaseFields extends Omit<Generation26BaseFields, 'model' | 'output_resolution'> {
+  model: 'seedance-2.6-flash';
+  output_resolution?: '720p' | '1080p';
+}
+
+export interface Generation26TextParams extends Generation26BaseFields {
+  prompt: string;
+  first_frame_image_url?: never;
+  last_frame_image_url?: never;
+  reference_image_urls?: never;
+  reference_video_urls?: never;
+  reference_audio_urls?: never;
+  omni_reference_task_type?: never;
+}
+
+export interface Generation26FrameParams extends Generation26BaseFields {
+  aspect_ratio?: 'auto';
+  first_frame_image_url: string;
+  last_frame_image_url?: string;
+  reference_image_urls?: never;
+  reference_video_urls?: never;
+  reference_audio_urls?: never;
+  omni_reference_task_type?: never;
+}
+
+interface Generation26ReferenceFields extends Generation26BaseFields {
+  /** Reference image URLs, up to 30. */
+  reference_image_urls?: string[];
+  /** Reference video URLs, up to 10. */
+  reference_video_urls?: string[];
+  /** Reference audio URLs, up to 10. Audio-only references are supported. */
+  reference_audio_urls?: string[];
+  /** Explicit task type for multimodal reference requests. */
+  omni_reference_task_type?: 'auto' | 'reference';
+  first_frame_image_url?: never;
+  last_frame_image_url?: never;
+}
+
+export type Generation26ReferenceParams =
+  | (Generation26ReferenceFields & Generation25FlashReferenceInputs)
+  | (Omit<Generation26ReferenceFields, 'omni_reference_task_type' | 'aspect_ratio' | 'duration_seconds'> & {
+      omni_reference_task_type: 'edit';
+      reference_video_urls: string[];
+      aspect_ratio?: 'auto';
+      duration_seconds: -1;
+    })
+  | (Omit<Generation26ReferenceFields, 'omni_reference_task_type' | 'aspect_ratio'> & {
+      omni_reference_task_type: 'extend';
+      reference_video_urls: string[];
+      aspect_ratio?: 'auto';
+    });
+
+export interface Generation26FlashTextParams extends Generation26FlashBaseFields {
+  prompt: string;
+  first_frame_image_url?: never;
+  last_frame_image_url?: never;
+  reference_image_urls?: never;
+  reference_video_urls?: never;
+  reference_audio_urls?: never;
+  omni_reference_task_type?: never;
+}
+
+export interface Generation26FlashFrameParams extends Generation26FlashBaseFields {
+  aspect_ratio?: 'auto';
+  first_frame_image_url: string;
+  last_frame_image_url?: string;
+  reference_image_urls?: never;
+  reference_video_urls?: never;
+  reference_audio_urls?: never;
+  omni_reference_task_type?: never;
+}
+
+interface Generation26FlashReferenceFields extends Generation26FlashBaseFields {
+  /** Reference image URLs, up to 10. */
+  reference_image_urls?: string[];
+  /** Reference video URLs, up to 5. */
+  reference_video_urls?: string[];
+  /** Reference audio URLs, up to 5. Audio-only references are supported. */
+  reference_audio_urls?: string[];
+  /** Explicit task type for multimodal reference requests. */
+  omni_reference_task_type?: 'auto' | 'reference';
+  first_frame_image_url?: never;
+  last_frame_image_url?: never;
+}
+
+export type Generation26FlashReferenceParams =
+  | (Generation26FlashReferenceFields & Generation25FlashReferenceInputs)
+  | (Omit<Generation26FlashReferenceFields, 'omni_reference_task_type' | 'aspect_ratio' | 'duration_seconds'> & {
+      omni_reference_task_type: 'edit';
+      reference_video_urls: string[];
+      aspect_ratio?: 'auto';
+      duration_seconds: -1;
+    })
+  | (Omit<Generation26FlashReferenceFields, 'omni_reference_task_type' | 'aspect_ratio'> & {
+      omni_reference_task_type: 'extend';
+      reference_video_urls: string[];
+      aspect_ratio?: 'auto';
+    });
+
 // --- seedance-v1-* modes ---
 
 /** Common fields for v1-pro (not v1-pro-fast). */
@@ -268,12 +410,19 @@ export type TextToVideoParams =
   | Generation2TextParams
   | Generation2FrameParams
   | Generation2ReferenceParams
+  | Generation25DraftRenderParams
   | Generation25TextParams
   | Generation25FrameParams
   | Generation25ReferenceParams
   | Generation25FlashTextParams
   | Generation25FlashFrameParams
   | Generation25FlashReferenceParams
+  | Generation26TextParams
+  | Generation26FrameParams
+  | Generation26ReferenceParams
+  | Generation26FlashTextParams
+  | Generation26FlashFrameParams
+  | Generation26FlashReferenceParams
   | GenerationV1ProParams
   | GenerationV1ProFastParams;
 

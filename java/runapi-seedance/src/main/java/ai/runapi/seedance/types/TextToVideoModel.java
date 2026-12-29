@@ -14,6 +14,10 @@ public final class TextToVideoModel extends SeedanceValue {
   public static final TextToVideoModel SEEDANCE_2_5 = new TextToVideoModel("seedance-2.5");
   /** seedance-2.5-flash model slug. */
   public static final TextToVideoModel SEEDANCE_2_5_FLASH = new TextToVideoModel("seedance-2.5-flash");
+  /** seedance-2.6 model slug. */
+  public static final TextToVideoModel SEEDANCE_2_6 = new TextToVideoModel("seedance-2.6");
+  /** seedance-2.6-flash model slug. */
+  public static final TextToVideoModel SEEDANCE_2_6_FLASH = new TextToVideoModel("seedance-2.6-flash");
   /** seedance-2-mini model slug. */
   public static final TextToVideoModel SEEDANCE_2_MINI = new TextToVideoModel("seedance-2-mini");
   /** seedance-v1-pro model slug. */

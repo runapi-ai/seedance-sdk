@@ -9,6 +9,8 @@ public final class TextToVideoParams {
   private final String prompt;
   private final String model;
   private final String callbackUrl;
+  private final String sourceTaskId;
+  private final Boolean draft;
   private final String aspectRatio;
   private final String outputResolution;
   private final Integer durationSeconds;
@@ -30,6 +32,8 @@ public final class TextToVideoParams {
     this.prompt = builder.prompt;
     this.model = builder.model;
     this.callbackUrl = builder.callbackUrl;
+    this.sourceTaskId = builder.sourceTaskId;
+    this.draft = builder.draft;
     this.aspectRatio = builder.aspectRatio;
     this.outputResolution = builder.outputResolution;
     this.durationSeconds = builder.durationSeconds;
@@ -64,6 +68,8 @@ public final class TextToVideoParams {
     raw.put("prompt", SeedanceParamUtils.wireValue(prompt));
     raw.put("model", SeedanceParamUtils.wireValue(model));
     raw.put("callback_url", SeedanceParamUtils.wireValue(callbackUrl));
+    raw.put("source_task_id", SeedanceParamUtils.wireValue(sourceTaskId));
+    raw.put("draft", SeedanceParamUtils.wireValue(draft));
     raw.put("aspect_ratio", SeedanceParamUtils.wireValue(aspectRatio));
     raw.put("output_resolution", SeedanceParamUtils.wireValue(outputResolution));
     raw.put("duration_seconds", SeedanceParamUtils.wireValue(durationSeconds));
@@ -88,6 +94,8 @@ public final class TextToVideoParams {
     private String prompt;
     private String model;
     private String callbackUrl;
+    private String sourceTaskId;
+    private Boolean draft;
     private String aspectRatio;
     private String outputResolution;
     private Integer durationSeconds;
@@ -132,6 +140,18 @@ public final class TextToVideoParams {
       return this;
     }
 
+    /** Sets the completed Seedance 2.5 draft task ID to render at 1080p or 4k. */
+    public Builder sourceTaskId(String value) {
+      this.sourceTaskId = value;
+      return this;
+    }
+
+    /** Sets whether Seedance 2.5 creates a 480p draft video valid for 7 days. */
+    public Builder draft(boolean value) {
+      this.draft = value;
+      return this;
+    }
+
     /** Sets the output aspect ratio. */
     public Builder aspectRatio(String value) {
       this.aspectRatio = value;
@@ -168,7 +188,7 @@ public final class TextToVideoParams {
       return this;
     }
 
-    /** Sets the Flash reference task type: auto, reference, edit, or extend. */
+    /** Sets the reference task type for Seedance 2.5, 2.5 Flash, 2.6, or 2.6 Flash: auto, reference, edit, or extend. */
     public Builder omniReferenceTaskType(String value) {
       this.omniReferenceTaskType = value;
       return this;

@@ -1,5 +1,11 @@
 # Changelog
 
+## [js/v0.7.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/js%2Fv0.7.0), [ruby/v0.6.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/ruby%2Fv0.6.0), [go/v0.7.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/go%2Fv0.7.0), [python/v0.7.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/python%2Fv0.7.0) - 2026-12-29
+
+### Added
+- Support Seedance 2.6, Seedance 2.6 Flash, Seedance 2.5 omni_reference_task_type, and the Seedance 2.5 draft creation and final render workflow.
+
+
 ## [java/v0.4.0](https://github.com/runapi-ai/seedance-sdk/releases/tag/java%2Fv0.4.0) - 2026-12-21
 
 ### Removed

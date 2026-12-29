@@ -121,6 +121,28 @@ RSpec.describe RunApi::Seedance::Resources::TextToVideo do
       expect(text_to_video.create(**params).id).to eq("task-flash")
     end
 
+    it "supports Seedance 2.5 draft workflow and Seedance 2.6 variants" do
+      draft_params = {model: "seedance-2.5", prompt: "Beach sunset", draft: true, output_resolution: "480p"}
+      render_params = {model: "seedance-2.5", source_task_id: "task-draft", output_resolution: "4k"}
+      s26_params = {
+        model: "seedance-2.6",
+        reference_audio_urls: ["https://cdn.runapi.ai/public/samples/music.mp3"],
+        omni_reference_task_type: "reference",
+        output_resolution: "1080p"
+      }
+      s26f_params = s26_params.merge(model: "seedance-2.6-flash")
+
+      expect(http).to receive(:request).with(:post, endpoint, body: draft_params).and_return("id" => "task-draft")
+      expect(http).to receive(:request).with(:post, endpoint, body: render_params).and_return("id" => "task-render")
+      expect(http).to receive(:request).with(:post, endpoint, body: s26_params).and_return("id" => "task-26")
+      expect(http).to receive(:request).with(:post, endpoint, body: s26f_params).and_return("id" => "task-26f")
+
+      text_to_video.create(**draft_params)
+      text_to_video.create(**render_params)
+      text_to_video.create(**s26_params)
+      text_to_video.create(**s26f_params)
+    end
+
     %w[seedance-2.0 seedance-2.0-fast seedance-2-mini].each do |model|
       it "sends automatic duration -1 for #{model}" do
         params = {model: model, prompt: "A drone shot over mountains", duration_seconds: -1}

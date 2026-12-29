@@ -219,3 +219,46 @@ def test_v2_5_flash_sends_reference_controls_without_prompt():
 
     assert http.calls == [("post", "/api/v1/seedance/text_to_video", params)]
     assert result.id == "task-flash"
+
+
+def test_v2_5_draft_and_v2_6_variants():
+    http = FakeHttp(
+        {"id": "task-draft", "status": "processing"},
+        {"id": "task-render", "status": "processing"},
+        {"id": "task-26", "status": "processing"},
+        {"id": "task-26f", "status": "processing"},
+    )
+    client = SeedanceClient(api_key="k", http_client=http)
+
+    client.text_to_video.create(
+        model="seedance-2.5",
+        prompt="Beach sunset",
+        draft=True,
+        output_resolution="480p",
+    )
+    client.text_to_video.create(
+        model="seedance-2.5",
+        source_task_id="task-draft",
+        output_resolution="1080p",
+    )
+    client.text_to_video.create(
+        model="seedance-2.6",
+        reference_audio_urls=["https://cdn.runapi.ai/public/samples/music.mp3"],
+        omni_reference_task_type="reference",
+        output_resolution="4k",
+    )
+    client.text_to_video.create(
+        model="seedance-2.6-flash",
+        reference_audio_urls=["https://cdn.runapi.ai/public/samples/music.mp3"],
+        omni_reference_task_type="reference",
+        output_resolution="1080p",
+    )
+
+    assert http.calls[0][2]["draft"] is True
+    assert http.calls[1][2] == {
+        "model": "seedance-2.5",
+        "source_task_id": "task-draft",
+        "output_resolution": "1080p",
+    }
+    assert http.calls[2][2]["model"] == "seedance-2.6"
+    assert http.calls[3][2]["model"] == "seedance-2.6-flash"

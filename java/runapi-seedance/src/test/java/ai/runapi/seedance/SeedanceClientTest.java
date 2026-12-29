@@ -131,6 +131,47 @@ class SeedanceClientTest {
   }
 
   @Test
+  void createSendsSeedance25DraftAndSeedance26Models() throws Exception {
+    CapturingTransport transport = new CapturingTransport("{\"id\":\"task_draft\",\"status\":\"processing\"}");
+    SeedanceClient client = SeedanceClient.builder().apiKey("sk-test").transport(transport).build();
+
+    client.textToVideo().create(
+        TextToVideoParams.builder()
+            .model(TextToVideoModel.SEEDANCE_2_5)
+            .prompt("Beach sunset")
+            .draft(true)
+            .outputResolution("480p")
+            .build()
+    );
+    JsonNode draftBody = bodyJson(transport.request);
+    assertEquals(true, draftBody.get("draft").asBoolean());
+    assertEquals("480p", draftBody.get("output_resolution").asText());
+
+    client.textToVideo().create(
+        TextToVideoParams.builder()
+            .model(TextToVideoModel.SEEDANCE_2_5)
+            .sourceTaskId("task_draft")
+            .outputResolution("4k")
+            .build()
+    );
+    JsonNode renderBody = bodyJson(transport.request);
+    assertEquals("task_draft", renderBody.get("source_task_id").asText());
+    assertEquals("4k", renderBody.get("output_resolution").asText());
+
+    for (TextToVideoModel model : new TextToVideoModel[] {TextToVideoModel.SEEDANCE_2_6, TextToVideoModel.SEEDANCE_2_6_FLASH}) {
+      client.textToVideo().create(
+          TextToVideoParams.builder()
+              .model(model)
+              .referenceAudioUrls(java.util.Collections.singletonList("https://cdn.runapi.ai/public/samples/music.mp3"))
+              .omniReferenceTaskType("reference")
+              .outputResolution("1080p")
+              .build()
+      );
+      assertEquals(model.value(), bodyJson(transport.request).get("model").asText());
+    }
+  }
+
+  @Test
   void createSendsSeedance2AutomaticDuration() throws Exception {
     TextToVideoModel[] models = {
         TextToVideoModel.SEEDANCE_2_0, TextToVideoModel.SEEDANCE_2_0_FAST, TextToVideoModel.SEEDANCE_2_MINI
